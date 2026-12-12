@@ -1,0 +1,94 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net: Deny all reads and writes by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core Primitives
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // Entity Validators
+    function isValidWorkflow(data) {
+      return data.userId is string && data.userId == request.auth.uid &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 80 &&
+             data.command is string && data.command.size() >= 1 && data.command.size() <= 500 &&
+             data.voiceLocale is string && data.voiceLocale in ['en-IN', 'hi-IN', 'en-US'] &&
+             data.runCount is int && data.runCount >= 0 && data.runCount <= 1000000 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidRunRecord(data) {
+      return data.userId is string && data.userId == request.auth.uid &&
+             data.command is string && data.command.size() >= 1 && data.command.size() <= 500 &&
+             data.status is string && data.status in ['completed', 'stopped', 'error'] &&
+             data.stepCount is int && data.stepCount >= 0 && data.stepCount <= 30 &&
+             data.modelUsed is string && data.modelUsed.size() <= 64 &&
+             data.summary is string && data.summary.size() <= 600 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    // User-scoped Saved Workflows
+    match /users/{userId}/workflows/{workflowId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(workflowId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(workflowId) &&
+                       incoming().keys().hasAll(['userId', 'title', 'command', 'voiceLocale', 'runCount', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'title', 'command', 'voiceLocale', 'runCount', 'createdAt', 'updatedAt']) &&
+                       isValidWorkflow(incoming());
+
+      allow update: if isOwner(userId) &&
+                       isValidId(workflowId) &&
+                       isValidWorkflow(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       (
+                         incoming().diff(existing()).affectedKeys().hasOnly(['title', 'command', 'voiceLocale', 'updatedAt']) ||
+                         (
+                           incoming().diff(existing()).affectedKeys().hasOnly(['runCount', 'updatedAt']) &&
+                           incoming().runCount == existing().runCount + 1
+                         )
+                       );
+
+      allow delete: if isOwner(userId) && isValidId(workflowId);
+    }
+
+    // User-scoped Agent Run History
+    match /users/{userId}/runs/{runId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(runId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(runId) &&
+                       incoming().keys().hasAll(['userId', 'command', 'status', 'stepCount', 'modelUsed', 'summary', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'command', 'status', 'stepCount', 'modelUsed', 'summary', 'createdAt', 'updatedAt']) &&
+                       isValidRunRecord(incoming());
+
+      allow delete: if isOwner(userId) && isValidId(runId);
+    }
+  }
+}

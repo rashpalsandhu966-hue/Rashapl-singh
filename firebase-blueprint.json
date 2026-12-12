@@ -1,0 +1,96 @@
+{
+  "entities": {
+    "SavedWorkflow": {
+      "title": "SavedWorkflow",
+      "description": "A reusable voice or text automation command saved by the user.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated owner Firebase UID"
+        },
+        "title": {
+          "type": "string",
+          "description": "Short workflow display label (1..80 chars)"
+        },
+        "command": {
+          "type": "string",
+          "description": "Command prompt executed by the Gemini Vision agent (1..500 chars)"
+        },
+        "voiceLocale": {
+          "type": "string",
+          "enum": ["en-IN", "hi-IN", "en-US"],
+          "description": "Preferred speech recognition locale code"
+        },
+        "runCount": {
+          "type": "integer",
+          "description": "Total number of times this workflow was launched"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()"
+        }
+      },
+      "required": ["userId", "title", "command", "voiceLocale", "runCount", "createdAt", "updatedAt"]
+    },
+    "AgentRunRecord": {
+      "title": "AgentRunRecord",
+      "description": "Summary record of an Observe-Think-Act execution run.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated owner Firebase UID"
+        },
+        "command": {
+          "type": "string",
+          "description": "Command that initiated the run (1..500 chars)"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["completed", "stopped", "error"],
+          "description": "Final run outcome"
+        },
+        "stepCount": {
+          "type": "integer",
+          "description": "Number of Observe-Think-Act steps executed"
+        },
+        "modelUsed": {
+          "type": "string",
+          "description": "Gemini model identifier used on the last step"
+        },
+        "summary": {
+          "type": "string",
+          "description": "Human-readable outcome or final Gemini visual observation"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()"
+        }
+      },
+      "required": ["userId", "command", "status", "stepCount", "modelUsed", "summary", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/workflows/{workflowId}": {
+      "schema": { "$ref": "#/entities/SavedWorkflow" },
+      "description": "User-owned saved automation workflows synced across devices."
+    },
+    "/users/{userId}/runs/{runId}": {
+      "schema": { "$ref": "#/entities/AgentRunRecord" },
+      "description": "User-owned history of completed or stopped agent runs."
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "VisionPilot",
+  "description": "Voice-driven AI phone agent that observes the screen via MediaProjection, plans UI actions with Gemini Vision, and executes gestures via Accessibility Service.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

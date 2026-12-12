@@ -1,0 +1,16 @@
+<resources>
+    <string name="app_name">VisionPilot</string>
+    <string name="accessibility_service_label">VisionPilot AI Agent</string>
+    <string name="accessibility_service_description">Allows VisionPilot to perform taps, swipes, text input, and navigation actions on your screen in response to your voice or text commands.</string>
+    <string name="capture_notification_channel_name">Screen Capture Agent</string>
+    <string name="capture_notification_title">VisionPilot Screen Vision</string>
+    <string name="capture_notification_text">Observing screen for AI agent control</string>
+    <string name="app_subtitle">Observe · Think · Act</string>
+    <string name="nav_control_deck">Control Deck</string>
+    <string name="nav_timeline">Timeline</string>
+    <string name="nav_blueprint">How It Works</string>
+    <string name="status_ready">Systems Ready</string>
+    <string name="status_setup_needed">Setup Required</string>
+    <string name="command_placeholder">Type a command or tap the mic (e.g., Open Chrome and search weather)…</string>
+    <string name="voice_prompt_ready">Listening… speak your command</string>
+</resources>
